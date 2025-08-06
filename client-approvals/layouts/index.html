@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARE Collective v5 - Layout Comparison Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            /* CARE Collective v5 Design Tokens */
+            --color-ocean-50: #f0f9ff;
+            --color-ocean-100: #e0f2fe;
+            --color-ocean-500: #0ea5e9;
+            --color-ocean-600: #0284c7;
+            --color-ocean-700: #0369a1;
+            --color-mint-50: #f0fdf4;
+            --color-mint-500: #22c55e;
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-gentle: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .bg-ocean-50 { background-color: var(--color-ocean-50); }
+        .bg-ocean-500 { background-color: var(--color-ocean-500); }
+        .bg-ocean-600 { background-color: var(--color-ocean-600); }
+        .text-ocean-600 { color: var(--color-ocean-600); }
+        .text-ocean-700 { color: var(--color-ocean-700); }
+        .bg-mint-50 { background-color: var(--color-mint-50); }
+        .bg-mint-500 { background-color: var(--color-mint-500); }
+        .border-ocean-200 { border-color: #bae6fd; }
+        .shadow-soft { box-shadow: var(--shadow-soft); }
+        .shadow-gentle { box-shadow: var(--shadow-gentle); }
+
+        .layout-preview {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            background: #f9fafb;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .layout-preview:hover {
+            border-color: var(--color-ocean-500);
+            box-shadow: var(--shadow-gentle);
+        }
+
+        .layout-preview.selected {
+            border-color: var(--color-ocean-500);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .mockup-element {
+            position: absolute;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .mockup-header { background-color: #dbeafe; }
+        .mockup-sidebar { background-color: #f0f9ff; }
+        .mockup-content { background-color: white; }
+        .mockup-card { background-color: #f8fafc; border: 1px solid #e2e8f0; }
+        .mockup-button { background-color: var(--color-ocean-500); }
+        .mockup-text { background-color: #f1f5f9; }
+
+        .device-frame {
+            transition: all 0.3s ease;
+        }
+
+        .device-mobile {
+            width: 300px;
+            height: 600px;
+            border: 20px solid #374151;
+            border-radius: 2rem;
+            position: relative;
+        }
+
+        .device-tablet {
+            width: 600px;
+            height: 400px;
+            border: 15px solid #374151;
+            border-radius: 1.5rem;
+            position: relative;
+        }
+
+        .device-desktop {
+            width: 100%;
+            height: 500px;
+            border: 10px solid #374151;
+            border-radius: 1rem;
+            position: relative;
+        }
+
+        .comparison-grid {
+            display: none;
+        }
+
+        .comparison-grid.active {
+            display: grid;
+        }
+
+        .btn-primary {
+            background-color: var(--color-ocean-500);
+            color: white;
+            border: 1px solid var(--color-ocean-500);
+            transition: all 0.2s ease;
+            min-height: 2.75rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-ocean-600);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-ocean-50);
+            color: var(--color-ocean-700);
+            border: 1px solid #bae6fd;
+            transition: all 0.2s ease;
+            min-height: 2.75rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-ocean-100);
+        }
+
+        .btn-secondary.active {
+            background-color: var(--color-ocean-500);
+            color: white;
+            border-color: var(--color-ocean-500);
+        }
+
+        @media (max-width: 768px) {
+            .layout-preview {
+                height: 300px;
+            }
+            .device-desktop {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="../dashboard.html" class="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition">
+                        <i data-lucide="arrow-left" class="h-5 w-5"></i>
+                        <span>Back to Dashboard</span>
+                    </a>
+                    <div class="border-l border-gray-300 pl-4">
+                        <h1 class="text-xl font-bold text-gray-900">Layout Comparison</h1>
+                        <p class="text-sm text-gray-600">Review page layouts and user experience flows</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Device Toggle -->
+                    <div class="flex bg-gray-100 rounded-lg p-1">
+                        <button class="btn-secondary active px-3 py-1 rounded text-sm font-medium" onclick="setDevice('mobile')" id="btn-mobile">
+                            <i data-lucide="smartphone" class="h-4 w-4 mr-1"></i>
+                            Mobile
+                        </button>
+                        <button class="btn-secondary px-3 py-1 rounded text-sm font-medium ml-1" onclick="setDevice('tablet')" id="btn-tablet">
+                            <i data-lucide="tablet" class="h-4 w-4 mr-1"></i>
+                            Tablet
+                        </button>
+                        <button class="btn-secondary px-3 py-1 rounded text-sm font-medium ml-1" onclick="setDevice('desktop')" id="btn-desktop">
+                            <i data-lucide="monitor" class="h-4 w-4 mr-1"></i>
+                            Desktop
+                        </button>
+                    </div>
+                    <div class="bg-yellow-100 border border-yellow-200 px-3 py-1 rounded-full">
+                        <span class="text-sm font-medium text-yellow-700">Layout Review</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Selection -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-soft border border-gray-200 p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Select Page to Review</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <button class="page-btn active" onclick="setPage('dashboard')" data-page="dashboard">
+                        <div class="flex flex-col items-center p-4 rounded-lg border-2 border-blue-500 bg-blue-50 text-blue-700 transition-all">
+                            <i data-lucide="layout-dashboard" class="h-6 w-6 mb-2"></i>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </div>
+                    </button>
+                    <button class="page-btn" onclick="setPage('help-requests')" data-page="help-requests">
+                        <div class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-300 bg-white hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <i data-lucide="heart-handshake" class="h-6 w-6 mb-2"></i>
+                            <span class="text-sm font-medium">Help Requests</span>
+                        </div>
+                    </button>
+                    <button class="page-btn" onclick="setPage('messages')" data-page="messages">
+                        <div class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-300 bg-white hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <i data-lucide="message-circle" class="h-6 w-6 mb-2"></i>
+                            <span class="text-sm font-medium">Messages</span>
+                        </div>
+                    </button>
+                    <button class="page-btn" onclick="setPage('care-plan')" data-page="care-plan">
+                        <div class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-300 bg-white hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <i data-lucide="clipboard-list" class="h-6 w-6 mb-2"></i>
+                            <span class="text-sm font-medium">Care Plan</span>
+                        </div>
+                    </button>
+                    <button class="page-btn" onclick="setPage('resources')" data-page="resources">
+                        <div class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-300 bg-white hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <i data-lucide="book-open" class="h-6 w-6 mb-2"></i>
+                            <span class="text-sm font-medium">Resources</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Layout Options -->
+        <section class="mb-8" id="layoutOptions">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Dashboard Layout Options</h2>
+                <button class="btn-secondary px-4 py-2 rounded-lg font-medium" onclick="toggleComparison()">
+                    <i data-lucide="columns" class="h-4 w-4 mr-2"></i>
+                    Compare Side-by-Side
+                </button>
+            </div>
+            
+            <!-- Single Layout View -->
+            <div class="layout-grid grid grid-cols-1 lg:grid-cols-3 gap-8" id="singleView">
+                <!-- Option A: Widget-Heavy Dashboard -->
+                <div class="layout-option" data-layout="widget-heavy">
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-200 overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h3 class="font-semibold text-gray-900">Option A: Widget-Heavy</h3>
+                            <p class="text-sm text-gray-600">Quick actions and rich information display</p>
+                        </div>
+                        
+                        <!-- Layout Preview -->
+                        <div class="layout-preview" id="preview-widget-heavy">
+                            <!-- Mobile Layout -->
+                            <div class="mobile-layout w-full h-full relative">
+                                <!-- Header -->
+                                <div class="mockup-element mockup-header" style="top: 0; left: 0; right: 0; height: 60px;">
+                                    <div class="flex items-center justify-between p-3 h-full">
+                                        <div class="text-xs font-medium text-blue-800">CARE Collective</div>
+                                        <div class="w-6 h-6 bg-red-500 rounded"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Welcome Section -->
+                                <div class="mockup-element mockup-content" style="top: 70px; left: 10px; right: 10px; height: 80px;">
+                                    <div class="p-3">
+                                        <div class="mockup-text h-4 w-3/4 mb-2"></div>
+                                        <div class="mockup-text h-3 w-1/2"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Quick Actions Grid -->
+                                <div class="mockup-element mockup-content" style="top: 160px; left: 10px; right: 10px; height: 100px;">
+                                    <div class="p-3">
+                                        <div class="grid grid-cols-2 gap-2 h-full">
+                                            <div class="mockup-card flex items-center justify-center">
+                                                <div class="w-6 h-6 bg-blue-400 rounded"></div>
+                                            </div>
+                                            <div class="mockup-card flex items-center justify-center">
+                                                <div class="w-6 h-6 bg-green-400 rounded"></div>
+                                            </div>
+                                            <div class="mockup-card flex items-center justify-center">
+                                                <div class="w-6 h-6 bg-purple-400 rounded"></div>
+                                            </div>
+                                            <div class="mockup-card flex items-center justify-center">
+                                                <div class="w-6 h-6 bg-orange-400 rounded"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Stats Cards -->
+                                <div class="mockup-element mockup-content" style="top: 270px; left: 10px; right: 10px; height: 80px;">
+                                    <div class="p-3">
+                                        <div class="grid grid-cols-3 gap-2 h-full">
+                                            <div class="mockup-card flex flex-col items-center justify-center">
+                                                <div class="mockup-text h-3 w-6 mb-1"></div>
+                                                <div class="mockup-text h-2 w-8"></div>
+                                            </div>
+                                            <div class="mockup-card flex flex-col items-center justify-center">
+                                                <div class="mockup-text h-3 w-6 mb-1"></div>
+                                                <div class="mockup-text h-2 w-8"></div>
+                                            </div>
+                                            <div class="mockup-card flex flex-col items-center justify-center">
+                                                <div class="mockup-text h-3 w-6 mb-1"></div>
+                                                <div class="mockup-text h-2 w-8"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Information Density</span>
+                                    <span class="font-medium text-green-600">High</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Accessibility</span>
+                                    <span class="font-medium text-green-600">Excellent</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">First-time User</span>
+                                    <span class="font-medium text-yellow-600">Moderate</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-primary w-full px-4 py-2 rounded-lg font-medium" onclick="selectLayout('widget-heavy', 'dashboard')">
+                                Select This Layout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option B: Simplified Dashboard -->
+                <div class="layout-option" data-layout="simplified">
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-200 overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h3 class="font-semibold text-gray-900">Option B: Simplified</h3>
+                            <p class="text-sm text-gray-600">Clean, minimal design with guided workflow</p>
+                        </div>
+                        
+                        <!-- Layout Preview -->
+                        <div class="layout-preview" id="preview-simplified">
+                            <div class="mobile-layout w-full h-full relative">
+                                <!-- Header -->
+                                <div class="mockup-element mockup-header" style="top: 0; left: 0; right: 0; height: 60px;">
+                                    <div class="flex items-center justify-between p-3 h-full">
+                                        <div class="text-xs font-medium text-blue-800">CARE Collective</div>
+                                        <div class="w-6 h-6 bg-red-500 rounded"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Large Welcome Card -->
+                                <div class="mockup-element mockup-content" style="top: 80px; left: 15px; right: 15px; height: 120px;">
+                                    <div class="p-4">
+                                        <div class="mockup-text h-5 w-2/3 mb-3"></div>
+                                        <div class="mockup-text h-3 w-full mb-2"></div>
+                                        <div class="mockup-text h-3 w-4/5 mb-4"></div>
+                                        <div class="mockup-button h-8 w-1/2 rounded"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Simple Actions -->
+                                <div class="mockup-element mockup-content" style="top: 220px; left: 15px; right: 15px; height: 100px;">
+                                    <div class="p-4 space-y-3">
+                                        <div class="mockup-card h-6 rounded flex items-center px-2">
+                                            <div class="w-4 h-4 bg-blue-400 rounded mr-2"></div>
+                                            <div class="mockup-text h-2 w-1/3"></div>
+                                        </div>
+                                        <div class="mockup-card h-6 rounded flex items-center px-2">
+                                            <div class="w-4 h-4 bg-green-400 rounded mr-2"></div>
+                                            <div class="mockup-text h-2 w-1/3"></div>
+                                        </div>
+                                        <div class="mockup-card h-6 rounded flex items-center px-2">
+                                            <div class="w-4 h-4 bg-purple-400 rounded mr-2"></div>
+                                            <div class="mockup-text h-2 w-1/3"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Information Density</span>
+                                    <span class="font-medium text-blue-600">Low</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Accessibility</span>
+                                    <span class="font-medium text-green-600">Excellent</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">First-time User</span>
+                                    <span class="font-medium text-green-600">Excellent</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-primary w-full px-4 py-2 rounded-lg font-medium" onclick="selectLayout('simplified', 'dashboard')">
+                                Select This Layout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option C: Tutorial-Focused -->
+                <div class="layout-option" data-layout="tutorial-focused">
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-200 overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h3 class="font-semibold text-gray-900">Option C: Tutorial-Focused</h3>
+                            <p class="text-sm text-gray-600">Guided onboarding with progressive disclosure</p>
+                        </div>
+                        
+                        <!-- Layout Preview -->
+                        <div class="layout-preview" id="preview-tutorial-focused">
+                            <div class="mobile-layout w-full h-full relative">
+                                <!-- Header -->
+                                <div class="mockup-element mockup-header" style="top: 0; left: 0; right: 0; height: 60px;">
+                                    <div class="flex items-center justify-between p-3 h-full">
+                                        <div class="text-xs font-medium text-blue-800">CARE Collective</div>
+                                        <div class="w-6 h-6 bg-red-500 rounded"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mockup-element" style="top: 70px; left: 15px; right: 15px; height: 20px; background-color: #e5e7eb;">
+                                    <div style="width: 60%; height: 100%; background-color: var(--color-ocean-500);"></div>
+                                </div>
+                                
+                                <!-- Tutorial Card -->
+                                <div class="mockup-element mockup-content" style="top: 100px; left: 15px; right: 15px; height: 150px;">
+                                    <div class="p-4">
+                                        <div class="mockup-text h-4 w-3/4 mb-3"></div>
+                                        <div class="mockup-text h-3 w-full mb-2"></div>
+                                        <div class="mockup-text h-3 w-4/5 mb-4"></div>
+                                        <div class="flex space-x-2">
+                                            <div class="mockup-button h-8 w-1/3 rounded bg-gray-300"></div>
+                                            <div class="mockup-button h-8 w-1/3 rounded"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Getting Started Checklist -->
+                                <div class="mockup-element mockup-content" style="top: 270px; left: 15px; right: 15px; height: 80px;">
+                                    <div class="p-3">
+                                        <div class="space-y-2">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                                <div class="mockup-text h-2 w-1/2"></div>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                                <div class="mockup-text h-2 w-2/3"></div>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                                <div class="mockup-text h-2 w-1/2"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Information Density</span>
+                                    <span class="font-medium text-blue-600">Medium</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">Accessibility</span>
+                                    <span class="font-medium text-green-600">Excellent</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600">First-time User</span>
+                                    <span class="font-medium text-green-600">Outstanding</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-primary w-full px-4 py-2 rounded-lg font-medium" onclick="selectLayout('tutorial-focused', 'dashboard')">
+                                Select This Layout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side-by-Side Comparison View -->
+            <div class="comparison-grid grid-cols-1 md:grid-cols-2 gap-8" id="comparisonView">
+                <div class="bg-white rounded-xl shadow-soft border border-gray-200 p-6">
+                    <h3 class="font-semibold text-gray-900 mb-4">Layout A vs Layout B</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Comparison content will be dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Journey Flow -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-soft border border-gray-200 p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">User Journey Flow</h2>
+                <p class="text-gray-600 mb-6">See how the selected layout fits into the complete user experience.</p>
+                
+                <div class="flex flex-wrap items-center space-x-4 mb-4">
+                    <div class="flex items-center space-x-2 bg-blue-50 px-3 py-2 rounded-lg">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <span class="text-sm text-blue-700">Current Page</span>
+                    </div>
+                    <i data-lucide="arrow-right" class="h-4 w-4 text-gray-400"></i>
+                    <div class="flex items-center space-x-2 bg-gray-50 px-3 py-2 rounded-lg">
+                        <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                        <span class="text-sm text-gray-600">Next Step</span>
+                    </div>
+                    <i data-lucide="arrow-right" class="h-4 w-4 text-gray-400"></i>
+                    <div class="flex items-center space-x-2 bg-green-50 px-3 py-2 rounded-lg">
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span class="text-sm text-green-700">Goal Achieved</span>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-600" id="journeyDescription">
+                        Select a layout above to see how it supports the user journey from first visit to successful help connection.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Decision Summary -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-soft border border-gray-200 p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Layout Decision Summary</h2>
+                
+                <div class="bg-gray-50 rounded-lg p-4 mb-6" id="selectedLayoutInfo">
+                    <p class="text-gray-600">Select a layout above to see the summary and proceed with approval.</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                    <div class="flex flex-wrap gap-3">
+                        <button class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm" onclick="viewAccessibilityDetails()">
+                            <i data-lucide="eye" class="h-4 w-4 mr-2"></i>
+                            Accessibility Details
+                        </button>
+                        <button class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm" onclick="viewResponsiveDemo()">
+                            <i data-lucide="smartphone" class="h-4 w-4 mr-2"></i>
+                            Responsive Demo
+                        </button>
+                        <button class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm" onclick="requestLayoutDemo()">
+                            <i data-lucide="play-circle" class="h-4 w-4 mr-2"></i>
+                            Request Live Demo
+                        </button>
+                    </div>
+                    
+                    <button class="btn-primary px-8 py-3 rounded-lg font-semibold" id="approveLayoutButton" disabled onclick="approveLayout()">
+                        Approve Selected Layout
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                <div>
+                    <p class="text-sm text-gray-600">CARE Collective v5 - Layout Review Tool</p>
+                    <p class="text-xs text-gray-500">Mobile-first responsive design with trauma-informed principles</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="../dashboard.html" class="text-sm text-blue-600 hover:text-blue-800">Back to Dashboard</a>
+                    <span class="text-xs text-gray-400">|</span>
+                    <button onclick="exportFeedback()" class="text-xs text-gray-500 hover:text-gray-700">Export Feedback</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Global state
+        let currentPage = 'dashboard';
+        let currentDevice = 'mobile';
+        let selectedLayout = null;
+        let comparisonMode = false;
+
+        // Layout data for different pages
+        const layoutData = {
+            dashboard: {
+                'widget-heavy': {
+                    name: 'Widget-Heavy Dashboard',
+                    description: 'Rich information display with quick action widgets and comprehensive stats',
+                    pros: ['Fast access to all features', 'Rich data visualization', 'Power user friendly'],
+                    cons: ['May overwhelm new users', 'Higher cognitive load'],
+                    accessibility: 'Excellent - All widgets keyboard navigable with clear focus indicators',
+                    journey: 'Experienced users can quickly access any feature. New users benefit from tutorial overlay.'
+                },
+                'simplified': {
+                    name: 'Simplified Dashboard',
+                    description: 'Clean, minimal design focusing on core actions and gentle guidance',
+                    pros: ['Beginner friendly', 'Low cognitive load', 'Clear visual hierarchy'],
+                    cons: ['May require more clicks for power users', 'Less information density'],
+                    accessibility: 'Excellent - Simple navigation with generous spacing and clear labeling',
+                    journey: 'New users feel welcome and can easily find their first action. Gradual feature discovery.'
+                },
+                'tutorial-focused': {
+                    name: 'Tutorial-Focused Dashboard',
+                    description: 'Guided onboarding with progressive disclosure and achievement tracking',
+                    pros: ['Outstanding onboarding', 'Progress motivation', 'Reduces abandonment'],
+                    cons: ['May slow down repeat users', 'Tutorial fatigue possible'],
+                    accessibility: 'Excellent - Step-by-step guidance with clear progress indicators',
+                    journey: 'Users are guided through platform capabilities with clear milestones and encouragement.'
+                }
+            },
+            'help-requests': {
+                'card-grid': {
+                    name: 'Card Grid Layout',
+                    description: 'Help requests displayed as cards with clear priority indicators',
+                    pros: ['Visual scanning', 'Clear categorization', 'Mobile optimized'],
+                    cons: ['Limited text preview', 'May require scrolling'],
+                    accessibility: 'Excellent - Each card is a complete navigation unit',
+                    journey: 'Users can quickly scan available help requests and filter by their interests.'
+                }
+            }
+        };
+
+        // Device switching
+        function setDevice(device) {
+            currentDevice = device;
+            
+            // Update button states
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`btn-${device}`).classList.add('active');
+            
+            // Update layouts
+            updateLayoutPreviews();
+        }
+
+        // Page switching
+        function setPage(page) {
+            currentPage = page;
+            selectedLayout = null;
+            
+            // Update page button states
+            document.querySelectorAll('.page-btn').forEach(btn => {
+                const btnContent = btn.querySelector('div');
+                btnContent.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-700');
+                btnContent.classList.add('border-gray-300', 'bg-white');
+                btn.classList.remove('active');
+            });
+            
+            const activeBtn = document.querySelector(`[data-page="${page}"]`);
+            if (activeBtn) {
+                const btnContent = activeBtn.querySelector('div');
+                btnContent.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-700');
+                btnContent.classList.remove('border-gray-300', 'bg-white');
+                activeBtn.classList.add('active');
+            }
+            
+            // Update layout options title
+            const titles = {
+                'dashboard': 'Dashboard Layout Options',
+                'help-requests': 'Help Requests Layout Options',
+                'messages': 'Messages Layout Options',
+                'care-plan': 'Care Plan Layout Options',
+                'resources': 'Resources Layout Options'
+            };
+            
+            document.querySelector('#layoutOptions h2').textContent = titles[page] || 'Layout Options';
+            
+            // Clear selection
+            document.getElementById('selectedLayoutInfo').innerHTML = 
+                '<p class="text-gray-600">Select a layout above to see the summary and proceed with approval.</p>';
+            document.getElementById('approveLayoutButton').disabled = true;
+            
+            // Update layouts for the new page
+            updateLayoutPreviews();
+        }
+
+        // Layout selection
+        function selectLayout(layout, page) {
+            selectedLayout = layout;
+            const data = layoutData[page] && layoutData[page][layout];
+            
+            if (!data) return;
+            
+            // Update selected layout info
+            document.getElementById('selectedLayoutInfo').innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0">
+                        <i data-lucide="check-circle" class="h-6 w-6 text-green-500"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-gray-900 mb-2">${data.name}</h3>
+                        <p class="text-gray-700 mb-3">${data.description}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-2">Advantages:</h4>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    ${data.pros.map(pro => `<li class="flex items-center"><i data-lucide="check" class="h-3 w-3 text-green-500 mr-2"></i>${pro}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-2">Considerations:</h4>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    ${data.cons.map(con => `<li class="flex items-center"><i data-lucide="info" class="h-3 w-3 text-blue-500 mr-2"></i>${con}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 bg-blue-50 rounded-lg">
+                            <h4 class="font-medium text-blue-900 mb-1">Accessibility:</h4>
+                            <p class="text-sm text-blue-800">${data.accessibility}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Update journey description
+            document.getElementById('journeyDescription').textContent = data.journey;
+            
+            // Enable approve button
+            document.getElementById('approveLayoutButton').disabled = false;
+            document.getElementById('approveLayoutButton').textContent = `Approve ${data.name}`;
+            
+            // Re-initialize Lucide icons
+            lucide.createIcons();
+        }
+
+        // Update layout previews based on device
+        function updateLayoutPreviews() {
+            // This would contain device-specific layout updates
+            // For now, we'll keep the mobile layouts as they adapt well
+        }
+
+        // Toggle comparison mode
+        function toggleComparison() {
+            comparisonMode = !comparisonMode;
+            const singleView = document.getElementById('singleView');
+            const comparisonView = document.getElementById('comparisonView');
+            
+            if (comparisonMode) {
+                singleView.style.display = 'none';
+                comparisonView.classList.add('active');
+                // Populate comparison content
+            } else {
+                singleView.style.display = 'grid';
+                comparisonView.classList.remove('active');
+            }
+        }
+
+        // Approve layout
+        function approveLayout() {
+            if (!selectedLayout) {
+                alert('Please select a layout first.');
+                return;
+            }
+
+            const data = layoutData[currentPage] && layoutData[currentPage][selectedLayout];
+            if (!data) return;
+            
+            if (confirm(`Are you sure you want to approve "${data.name}" for the ${currentPage} page?\n\nThis decision will be recorded and development will proceed with this layout.`)) {
+                showApprovalSuccess(data, currentPage);
+            }
+        }
+
+        function showApprovalSuccess(layoutData, page) {
+            document.querySelector('main').innerHTML = `
+                <div class="max-w-2xl mx-auto text-center py-12">
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+                        <div class="mb-6">
+                            <i data-lucide="check-circle" class="h-16 w-16 text-green-500 mx-auto"></i>
+                        </div>
+                        <h1 class="text-3xl font-bold text-gray-900 mb-4">Layout Approved!</h1>
+                        <p class="text-lg text-gray-600 mb-6">
+                            You have successfully approved <strong>${layoutData.name}</strong> for the <strong>${page}</strong> page.
+                        </p>
+                        
+                        <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+                            <h2 class="font-semibold text-gray-900 mb-3">Implementation Timeline:</h2>
+                            <ul class="text-sm text-gray-600 space-y-2">
+                                <li class="flex items-center">
+                                    <i data-lucide="clock" class="h-4 w-4 text-blue-500 mr-2"></i>
+                                    Design team notified immediately
+                                </li>
+                                <li class="flex items-center">
+                                    <i data-lucide="code" class="h-4 w-4 text-blue-500 mr-2"></i>
+                                    Component development begins within 24 hours
+                                </li>
+                                <li class="flex items-center">
+                                    <i data-lucide="eye" class="h-4 w-4 text-blue-500 mr-2"></i>
+                                    Preview build available within 2-3 days
+                                </li>
+                                <li class="flex items-center">
+                                    <i data-lucide="check" class="h-4 w-4 text-blue-500 mr-2"></i>
+                                    Accessibility testing and validation ongoing
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex justify-center space-x-4">
+                            <a href="../dashboard.html" class="btn-primary px-6 py-3 rounded-lg font-semibold">
+                                Return to Dashboard
+                            </a>
+                            <button onclick="continueReview()" class="btn-secondary px-6 py-3 rounded-lg font-semibold">
+                                Review Next Page
+                            </button>
+                        </div>
+                        
+                        <p class="text-xs text-gray-500 mt-6">
+                            Decision recorded at ${new Date().toLocaleString()}<br>
+                            Reference ID: CARE-V5-LAYOUT-${page.toUpperCase()}-${Date.now()}
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            lucide.createIcons();
+        }
+
+        // Additional functions
+        function viewAccessibilityDetails() {
+            alert('Detailed accessibility report would open here, showing WCAG compliance testing results for the selected layout.');
+        }
+
+        function viewResponsiveDemo() {
+            alert('Responsive behavior demo would open here, showing how the layout adapts across different screen sizes.');
+        }
+
+        function requestLayoutDemo() {
+            alert('Live demo request would be sent to the development team for a personalized walkthrough of the selected layout.');
+        }
+
+        function exportFeedback() {
+            alert('Layout feedback and decisions would be exported to PDF format for records and team sharing.');
+        }
+
+        function continueReview() {
+            const pages = ['dashboard', 'help-requests', 'messages', 'care-plan', 'resources'];
+            const currentIndex = pages.indexOf(currentPage);
+            if (currentIndex < pages.length - 1) {
+                window.location.href = `?page=${pages[currentIndex + 1]}`;
+            } else {
+                window.location.href = '../dashboard.html';
+            }
+        }
+
+        // Accessibility enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add keyboard navigation for layout options
+            const layoutOptions = document.querySelectorAll('.layout-option');
+            layoutOptions.forEach(option => {
+                const preview = option.querySelector('.layout-preview');
+                preview.setAttribute('tabindex', '0');
+                preview.setAttribute('role', 'button');
+                preview.setAttribute('aria-label', `Select ${option.querySelector('h3').textContent} layout`);
+                
+                preview.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const selectButton = option.querySelector('button[onclick*="selectLayout"]');
+                        if (selectButton) {
+                            selectButton.click();
+                        }
+                    }
+                });
+            });
+
+            // Add focus styles
+            const style = document.createElement('style');
+            style.textContent = `
+                .layout-preview:focus-visible {
+                    outline: 3px solid var(--color-ocean-500);
+                    outline-offset: 2px;
+                }
+                
+                button:focus-visible {
+                    outline: 2px solid var(--color-ocean-500);
+                    outline-offset: 2px;
+                }
+                
+                .page-btn:focus-visible {
+                    outline: 2px solid var(--color-ocean-500);
+                    outline-offset: 2px;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // Initialize with dashboard page
+        setPage('dashboard');
+    </script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARE Collective v5 - Client Decision Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            /* CARE Collective v5 Design Tokens */
+            --color-ocean-50: #f0f9ff;
+            --color-ocean-100: #e0f2fe;
+            --color-ocean-200: #bae6fd;
+            --color-ocean-300: #7dd3fc;
+            --color-ocean-400: #38bdf8;
+            --color-ocean-500: #0ea5e9;
+            --color-ocean-600: #0284c7;
+            --color-ocean-700: #0369a1;
+            --color-ocean-800: #075985;
+            --color-ocean-900: #0c4a6e;
+
+            --color-mint-50: #f0fdf4;
+            --color-mint-100: #dcfce7;
+            --color-mint-200: #bbf7d0;
+            --color-mint-300: #86efac;
+            --color-mint-400: #4ade80;
+            --color-mint-500: #22c55e;
+            --color-mint-600: #16a34a;
+            --color-mint-700: #15803d;
+
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-gentle: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .bg-ocean-50 { background-color: var(--color-ocean-50); }
+        .bg-ocean-500 { background-color: var(--color-ocean-500); }
+        .bg-ocean-600 { background-color: var(--color-ocean-600); }
+        .text-ocean-600 { color: var(--color-ocean-600); }
+        .text-ocean-700 { color: var(--color-ocean-700); }
+        .text-ocean-800 { color: var(--color-ocean-800); }
+        .bg-mint-50 { background-color: var(--color-mint-50); }
+        .bg-mint-500 { background-color: var(--color-mint-500); }
+        .text-mint-700 { color: var(--color-mint-700); }
+        .border-ocean-200 { border-color: var(--color-ocean-200); }
+        .border-mint-200 { border-color: var(--color-mint-200); }
+        
+        .shadow-soft { box-shadow: var(--shadow-soft); }
+        .shadow-gentle { box-shadow: var(--shadow-gentle); }
+        
+        .transition-gentle { 
+            transition: all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .btn-primary {
+            background-color: var(--color-ocean-500);
+            border: 1px solid var(--color-ocean-500);
+            color: white;
+            min-height: 2.75rem;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--color-ocean-600);
+            border-color: var(--color-ocean-600);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .btn-secondary {
+            background-color: var(--color-ocean-50);
+            border: 1px solid var(--color-ocean-200);
+            color: var(--color-ocean-700);
+            min-height: 2.75rem;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--color-ocean-100);
+            border-color: var(--color-ocean-300);
+        }
+        
+        .card-interactive:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-gentle);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--color-ocean-500) 0%, var(--color-mint-500) 100%);
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .transition-gentle,
+            .btn-primary,
+            .btn-secondary,
+            .card-interactive {
+                transition: none;
+            }
+            
+            .btn-primary:hover,
+            .card-interactive:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow-soft border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-ocean-800">CARE Collective v5</h1>
+                        <p class="text-sm text-gray-600">Client Decision Dashboard</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-mint-50 border border-mint-200 px-3 py-1 rounded-full">
+                        <span class="text-sm font-medium text-mint-700">Week 1 of 8</span>
+                    </div>
+                    <div class="bg-ocean-50 border border-ocean-200 px-3 py-1 rounded-full">
+                        <span class="text-sm font-medium text-ocean-700">On Track</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Progress Overview -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Project Progress</h2>
+                <div class="space-y-4">
+                    <!-- Overall Progress -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Overall Completion</span>
+                            <span class="text-sm text-gray-600">12.5%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="progress-bar h-3 rounded-full" style="width: 12.5%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Phase Progress -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                        <div class="bg-ocean-50 border border-ocean-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <i data-lucide="clipboard-list" class="h-5 w-5 text-ocean-600"></i>
+                                <h3 class="font-medium text-ocean-800">Planning</h3>
+                            </div>
+                            <p class="text-sm text-ocean-700 mb-2">Documentation & Strategy</p>
+                            <div class="w-full bg-ocean-200 rounded-full h-2">
+                                <div class="bg-ocean-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                            <p class="text-xs text-ocean-600 mt-1">85% Complete</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <i data-lucide="palette" class="h-5 w-5 text-gray-500"></i>
+                                <h3 class="font-medium text-gray-700">Design</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">Brand & Visual Identity</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Pending</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <i data-lucide="code" class="h-5 w-5 text-gray-500"></i>
+                                <h3 class="font-medium text-gray-700">Development</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">Component Library</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Pending</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Critical Decisions Section -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Critical Decisions Required</h2>
+                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                    3 Pending
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                <!-- Brand Identity Decision -->
+                <div class="bg-white rounded-xl shadow-soft border-l-4 border-red-500 transition-gentle hover:shadow-gentle card-interactive">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="palette" class="h-5 w-5 text-red-500"></i>
+                                <span class="text-sm font-medium text-red-700 bg-red-100 px-2 py-1 rounded">Critical</span>
+                            </div>
+                            <span class="text-xs text-gray-500">Due: 2 days</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Brand Identity & Logo</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Review and approve the primary brand identity, logo variations, and color palette for CARE Collective v5.
+                        </p>
+                        <div class="flex space-x-3">
+                            <button class="btn-primary px-4 py-2 rounded-lg font-medium flex-1" onclick="goToThemes()">
+                                Review Options
+                            </button>
+                            <button class="btn-secondary px-3 py-2 rounded-lg" title="More Information">
+                                <i data-lucide="info" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Requirements Decision -->
+                <div class="bg-white rounded-xl shadow-soft border-l-4 border-red-500 transition-gentle hover:shadow-gentle card-interactive">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="file-text" class="h-5 w-5 text-red-500"></i>
+                                <span class="text-sm font-medium text-red-700 bg-red-100 px-2 py-1 rounded">Critical</span>
+                            </div>
+                            <span class="text-xs text-gray-500">Due: 3 days</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Content & Information</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Provide organizational information, mission statements, policies, and content for the platform.
+                        </p>
+                        <div class="flex space-x-3">
+                            <button class="btn-primary px-4 py-2 rounded-lg font-medium flex-1" onclick="openContentForm()">
+                                Provide Information
+                            </button>
+                            <button class="btn-secondary px-3 py-2 rounded-lg" title="More Information">
+                                <i data-lucide="info" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Scope Confirmation -->
+                <div class="bg-white rounded-xl shadow-soft border-l-4 border-red-500 transition-gentle hover:shadow-gentle card-interactive">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="target" class="h-5 w-5 text-red-500"></i>
+                                <span class="text-sm font-medium text-red-700 bg-red-100 px-2 py-1 rounded">Critical</span>
+                            </div>
+                            <span class="text-xs text-gray-500">Due: 1 day</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Project Scope</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Confirm the project timeline, budget constraints, and feature prioritization for v5 development.
+                        </p>
+                        <div class="flex space-x-3">
+                            <button class="btn-primary px-4 py-2 rounded-lg font-medium flex-1" onclick="openScopeReview()">
+                                Review Scope
+                            </button>
+                            <button class="btn-secondary px-3 py-2 rounded-lg" title="More Information">
+                                <i data-lucide="info" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Activity & Quick Links -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Recent Activity -->
+            <section>
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Recent Progress</h2>
+                <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-200">
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-2 h-2 bg-mint-500 rounded-full mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Planning documents completed</p>
+                                <p class="text-xs text-gray-500 mt-1">Master refactoring strategy, client decision guide, and testing strategy finalized</p>
+                                <span class="text-xs text-gray-400">2 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-2 h-2 bg-mint-500 rounded-full mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Design system specifications created</p>
+                                <p class="text-xs text-gray-500 mt-1">Comprehensive design tokens and component specifications ready for review</p>
+                                <span class="text-xs text-gray-400">3 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-2 h-2 bg-ocean-500 rounded-full mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Information requirements documented</p>
+                                <p class="text-xs text-gray-500 mt-1">Detailed list of all content and data needs prepared for client review</p>
+                                <span class="text-xs text-gray-400">4 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-2 h-2 bg-ocean-500 rounded-full mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Client dashboard launched</p>
+                                <p class="text-xs text-gray-500 mt-1">Interactive approval system ready for client decisions and feedback</p>
+                                <span class="text-xs text-gray-400">5 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <section>
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Access</h2>
+                <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-200">
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="themes/" class="group p-4 bg-ocean-50 border border-ocean-200 rounded-lg transition-gentle hover:bg-ocean-100 hover:border-ocean-300">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="palette" class="h-6 w-6 text-ocean-600"></i>
+                                <div>
+                                    <h3 class="font-medium text-ocean-800">Themes</h3>
+                                    <p class="text-xs text-ocean-600">Color & Style</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <a href="layouts/" class="group p-4 bg-gray-50 border border-gray-200 rounded-lg transition-gentle hover:bg-gray-100 hover:border-gray-300">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="layout" class="h-6 w-6 text-gray-600"></i>
+                                <div>
+                                    <h3 class="font-medium text-gray-800">Layouts</h3>
+                                    <p class="text-xs text-gray-600">Page Structure</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <a href="components/" class="group p-4 bg-gray-50 border border-gray-200 rounded-lg transition-gentle hover:bg-gray-100 hover:border-gray-300">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="box" class="h-6 w-6 text-gray-600"></i>
+                                <div>
+                                    <h3 class="font-medium text-gray-800">Components</h3>
+                                    <p class="text-xs text-gray-600">UI Elements</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <a href="progress/" class="group p-4 bg-mint-50 border border-mint-200 rounded-lg transition-gentle hover:bg-mint-100 hover:border-mint-300">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="trending-up" class="h-6 w-6 text-mint-600"></i>
+                                <div>
+                                    <h3 class="font-medium text-mint-700">Progress</h3>
+                                    <p class="text-xs text-mint-600">Timeline</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <h3 class="font-medium text-gray-900 mb-3">Project Documents</h3>
+                        <div class="space-y-2">
+                            <a href="../V5_REFACTORING_PLAN.md" class="flex items-center space-x-2 text-sm text-ocean-600 hover:text-ocean-700 transition-gentle" target="_blank">
+                                <i data-lucide="file-text" class="h-4 w-4"></i>
+                                <span>Master Refactoring Plan</span>
+                            </a>
+                            <a href="../V5_CLIENT_DECISION_GUIDE.md" class="flex items-center space-x-2 text-sm text-ocean-600 hover:text-ocean-700 transition-gentle" target="_blank">
+                                <i data-lucide="users" class="h-4 w-4"></i>
+                                <span>Client Decision Guide</span>
+                            </a>
+                            <a href="../V5_DESIGN_SYSTEM.md" class="flex items-center space-x-2 text-sm text-ocean-600 hover:text-ocean-700 transition-gentle" target="_blank">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                                <span>Design System</span>
+                            </a>
+                            <a href="../V5_TESTING_STRATEGY.md" class="flex items-center space-x-2 text-sm text-ocean-600 hover:text-ocean-700 transition-gentle" target="_blank">
+                                <i data-lucide="shield-check" class="h-4 w-4"></i>
+                                <span>Testing Strategy</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Support Section -->
+        <section class="mt-8">
+            <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-200">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0">
+                        <i data-lucide="help-circle" class="h-6 w-6 text-ocean-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-medium text-gray-900 mb-2">Need Help?</h3>
+                        <p class="text-sm text-gray-600 mb-4">
+                            Our team is here to support you throughout the v5 development process. Don't hesitate to reach out with questions or concerns.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm" onclick="scheduleCall()">
+                                Schedule Call
+                            </button>
+                            <button class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm" onclick="sendMessage()">
+                                Send Message
+                            </button>
+                            <a href="mailto:support@carecollective.org" class="btn-secondary px-4 py-2 rounded-lg font-medium text-sm inline-flex items-center space-x-1">
+                                <i data-lucide="mail" class="h-4 w-4"></i>
+                                <span>Email Support</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                <div>
+                    <p class="text-sm text-gray-600">CARE Collective v5 Development Dashboard</p>
+                    <p class="text-xs text-gray-500">Last updated: <span id="lastUpdated"></span></p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs text-gray-500">Powered by trauma-informed design principles</span>
+                    <div class="flex items-center space-x-1">
+                        <i data-lucide="heart" class="h-4 w-4 text-red-400"></i>
+                        <span class="text-xs text-gray-500">Built with care</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Update last updated time
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+        // Navigation functions
+        function goToThemes() {
+            window.location.href = 'themes/';
+        }
+
+        function openContentForm() {
+            alert('Content collection form will open here. This would redirect to a structured form based on V5_INFORMATION_REQUIREMENTS.md');
+        }
+
+        function openScopeReview() {
+            alert('Project scope review would open here, showing timeline, budget, and feature priorities for approval.');
+        }
+
+        function scheduleCall() {
+            alert('Calendar scheduling system would open here (Calendly integration or similar).');
+        }
+
+        function sendMessage() {
+            alert('Direct messaging system would open here (Slack/Teams integration or contact form).');
+        }
+
+        // Auto-refresh every 5 minutes to show latest progress
+        setInterval(() => {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }, 300000);
+
+        // Accessibility enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add keyboard navigation for cards
+            const interactiveCards = document.querySelectorAll('.card-interactive');
+            interactiveCards.forEach(card => {
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('role', 'button');
+                
+                card.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+
+            // Add focus visible styles
+            const style = document.createElement('style');
+            style.textContent = `
+                .card-interactive:focus-visible {
+                    outline: 2px solid var(--color-ocean-500);
+                    outline-offset: 2px;
+                }
+                
+                .btn-primary:focus-visible,
+                .btn-secondary:focus-visible {
+                    outline: 2px solid var(--color-ocean-500);
+                    outline-offset: 2px;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

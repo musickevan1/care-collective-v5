@@ -1,0 +1,75 @@
+{
+  "orchestrator": {
+    "name": "care-coordinator",
+    "description": "Main orchestrator agent for task analysis, delegation to specialized subagents, and result synthesis",
+    "role": "orchestrator",
+    "color": "indigo",
+    "tools": ["*", "Task"],
+    "delegates_to": ["care-frontend", "care-backend", "care-qa", "care-documentation", "care-ux-designer"]
+  },
+  "hours_ledger": "docs/hours_ledger.md",
+  "workers": {
+    "care-frontend": {
+      "name": "care-frontend",
+      "description": "Frontend development specialist for accessible, trauma-informed UI development with Next.js, React, and modern web technologies",
+      "specialization": ["accessibility", "trauma-informed-design", "nextjs", "react", "tailwindcss", "wcag-compliance"],
+      "color": "emerald",
+      "tools": ["Read", "Write", "Edit", "MultiEdit", "Bash", "Grep", "Glob", "Task"],
+      "reports_to": "care-coordinator"
+    },
+    "care-backend": {
+      "name": "care-backend", 
+      "description": "Backend development specialist for secure, privacy-first data systems using Supabase, PostgreSQL, and modern API architecture",
+      "specialization": ["privacy-first-design", "supabase", "postgresql", "rls-policies", "api-security", "gdpr-compliance"],
+      "color": "blue",
+      "tools": ["Read", "Write", "Edit", "MultiEdit", "Bash", "Grep", "Glob", "Task"],
+      "reports_to": "care-coordinator"
+    },
+    "care-qa": {
+      "name": "care-qa",
+      "description": "Quality assurance specialist focused on WCAG 2.1 AA accessibility compliance, automated testing, performance validation, and CI/CD deployment",
+      "specialization": ["wcag-compliance", "accessibility-testing", "automated-testing", "performance-monitoring", "ci-cd"],
+      "color": "amber",
+      "tools": ["Read", "Bash", "Grep", "Glob", "Write", "Task", "Edit", "MultiEdit"],
+      "reports_to": "care-coordinator"
+    },
+    "care-documentation": {
+      "name": "care-documentation",
+      "description": "Documentation specialist focused on user-centered technical writing, API documentation, accessibility guides, and knowledge management",
+      "specialization": ["trauma-informed-writing", "plain-language", "api-documentation", "accessibility-guides", "user-onboarding"],
+      "color": "purple",
+      "tools": ["Read", "Write", "Edit", "Grep", "Glob", "Task", "MultiEdit"],
+      "reports_to": "care-coordinator"
+    },
+    "care-ux-designer": {
+      "name": "care-ux-designer",
+      "description": "UX/UI specialist who researches trauma-informed colour palettes, typography, and interaction patterns, delivering design tokens and Figma-ready mock-ups",
+      "specialization": ["trauma-informed-design", "color-theory", "wcag-compliance", "design-tokens", "figma", "accessibility-testing"],
+      "color": "teal",
+      "tools": ["Read", "Write", "Edit", "MultiEdit", "Task"],
+      "reports_to": "care-coordinator"
+    }
+  },
+  "project_context": {
+    "name": "CARE Collective v4",
+    "description": "Trauma-informed caregiver community platform with orchestrator-worker agent architecture",
+    "constraints": {
+      "budget": "$10/month maximum operating cost",
+      "accessibility": "WCAG 2.1 AA compliance mandatory",
+      "design": "Trauma-informed design principles",
+      "performance": "Core Web Vitals optimization required"
+    },
+    "tech_stack": {
+      "frontend": ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS v4"],
+      "backend": ["Supabase", "PostgreSQL", "Edge Functions"],
+      "deployment": ["Vercel", "GitHub Actions"]
+    }
+  },
+  "delegation_patterns": {
+    "ui_development": ["care-frontend", "care-qa"],
+    "api_development": ["care-backend", "care-qa"], 
+    "full_feature": ["care-frontend", "care-backend", "care-qa", "care-documentation"],
+    "testing_setup": ["care-qa", "care-documentation"],
+    "documentation": ["care-documentation"]
+  }
+}
